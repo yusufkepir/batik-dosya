@@ -28,12 +28,19 @@ An open-source 3D **Deep-Sea Colony Builder + Archaeological Detective + First-P
 ---
 
 ## Run Locally
+
+### Option A: Traditional Setup (No `npm install` Required!)
 ```bash
 git clone https://github.com/yusufkepir/batik-dosya.git
 cd batik-dosya
 python -m http.server 8765
 ```
-Open `http://localhost:8765` in Chrome, Edge, or Firefox.
+Open `http://localhost:8765` in Chrome, Edge, or Firefox — or play instantly online at **https://yusufkepir.github.io/batik-dosya/**.
+
+### Option B: One-Sentence Setup with AI Coding Agents
+- **Google Antigravity:** *"Clone https://github.com/yusufkepir/batik-dosya, start a local HTTP server on port 8765, and open it in the browser so I can play."*
+- **OpenAI Codex (`codex`):** *"Clone https://github.com/yusufkepir/batik-dosya, verify all ES modules with `node --check js/*.js`, and serve the game locally on port 8765."*
+- **Claude Code (`claude`):** *"Clone https://github.com/yusufkepir/batik-dosya, serve it with `python -m http.server 8765`, and walk me through the GLSL underwater shaders and Web Audio DSP engine."*
 
 ---
 
