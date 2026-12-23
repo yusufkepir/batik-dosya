@@ -1,0 +1,858 @@
+/* BATIK DOSYA: NOVA PELAGOS — Derin Deniz Art-Deco / Denizaltı Komuta Arayüzü */
+:root {
+  --bg-abyss: #03101a;
+  --panel-bg: rgba(5, 19, 30, 0.84);
+  --panel-border: rgba(56, 189, 248, 0.28);
+  --brass: #d4a95a;
+  --cyan: #22d3ee;
+  --emerald: #34d399;
+  --amber: #fbbf24;
+  --crimson: #f43f5e;
+  --purple: #c084fc;
+  --text: #e2f1f8;
+  --muted: #84a5b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-abyss);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Subtle submarine vignette & scanline texture */
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 58%, rgba(1, 8, 14, 0.72) 100%);
+  z-index: 5;
+}
+
+/* Top Telemetry Bar */
+#hud-top {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.hud-panel {
+  background: rgba(4, 17, 28, 0.91);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  pointer-events: auto;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+}
+
+.brand-box {
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-left: 3px solid var(--brass);
+}
+
+.brand-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--brass);
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.resources-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+}
+
+.res-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 68px;
+}
+
+.res-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.res-val {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.res-val.warn { color: var(--crimson); animation: pulseWarn 1s infinite; }
+.res-val.good { color: var(--emerald); }
+.res-val.amber { color: var(--amber); }
+.res-val.cyan { color: var(--cyan); }
+
+@keyframes pulseWarn {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.icon-btn {
+  background: rgba(15, 36, 54, 0.9);
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  padding: 6px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--cyan);
+  background: rgba(34, 211, 238, 0.16);
+}
+
+.icon-btn.easy-on {
+  border-color: var(--emerald);
+  background: rgba(16, 185, 129, 0.22);
+  color: #d1fae5;
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
+}
+
+/* Kolay Mod (Smart Guide Assistant Panel — Left Side below Controls Hint) */
+#easy-guide-panel {
+  position: fixed;
+  top: 132px;
+  left: 14px;
+  width: 268px;
+  z-index: 20;
+  padding: 11px 13px;
+  border-left: 3px solid var(--emerald);
+  display: none;
+}
+
+#easy-guide-panel.active {
+  display: block;
+}
+
+.easy-step-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--emerald);
+  margin-bottom: 4px;
+}
+
+.easy-step-body {
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--text);
+}
+
+.easy-focus-btn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  background: rgba(16, 185, 129, 0.18);
+  color: #d1fae5;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.easy-focus-btn:hover {
+  background: rgba(16, 185, 129, 0.34);
+}
+
+/* Pulsing highlight ring on whichever HUD button Kolay Mod recommends */
+.guide-highlight {
+  animation: guidePulse 1.35s infinite !important;
+  border-color: #34d399 !important;
+}
+
+@keyframes guidePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+  50% { box-shadow: 0 0 18px 4px rgba(52, 211, 153, 0.55); }
+}
+
+/* Right Side: Objective + Forensic Radio Log */
+#hud-right {
+  position: fixed;
+  top: 76px;
+  right: 14px;
+  width: 290px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.objective-card {
+  padding: 11px 13px;
+  border-left: 3px solid var(--cyan);
+}
+
+.card-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 4px;
+}
+
+.obj-text {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.progress-row {
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.log-card {
+  padding: 10px 12px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.log-entry {
+  font-size: 11.5px;
+  line-height: 1.4;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+  color: var(--muted);
+}
+
+.log-entry:first-child {
+  color: var(--text);
+}
+
+.log-entry.important {
+  color: var(--amber);
+}
+
+.log-entry.evidence {
+  color: var(--cyan);
+}
+
+/* Bottom Dock: Build Palette + Sonar + Case Board */
+#hud-bottom {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  max-width: 96vw;
+}
+
+.build-dock {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+}
+
+.build-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 102px;
+  padding: 7px 10px;
+  background: rgba(10, 28, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 6px;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.14s ease;
+  text-align: left;
+}
+
+.build-btn:hover {
+  border-color: var(--cyan);
+  transform: translateY(-2px);
+}
+
+.build-btn.active {
+  border-color: var(--amber);
+  background: rgba(251, 191, 36, 0.14);
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.22);
+}
+
+.build-btn .b-key {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-size: 10px;
+  font-family: ui-monospace, Consolas, monospace;
+  color: var(--muted);
+}
+
+.build-btn .b-name {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.build-btn .b-cost {
+  font-size: 11px;
+  color: var(--amber);
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.action-cta {
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border: 1px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: all 0.15s ease;
+  min-width: 136px;
+}
+
+.sonar-cta {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(14, 116, 144, 0.45));
+  border-color: var(--cyan);
+  color: #ecfeff;
+}
+
+.sonar-cta:hover:not(:disabled) {
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.45);
+  transform: translateY(-2px);
+}
+
+.sonar-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.case-cta {
+  position: relative;
+  background: linear-gradient(135deg, rgba(180, 130, 50, 0.28), rgba(120, 75, 20, 0.45));
+  border-color: var(--brass);
+  color: #fef3c7;
+}
+
+.case-cta:hover {
+  box-shadow: 0 0 22px rgba(212, 169, 90, 0.42);
+  transform: translateY(-2px);
+}
+
+.rov-cta {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(6, 95, 70, 0.45));
+  border-color: var(--emerald);
+  color: #d1fae5;
+}
+
+.rov-cta:hover {
+  box-shadow: 0 0 22px rgba(52, 211, 153, 0.45);
+  transform: translateY(-2px);
+}
+
+.interrogate-cta {
+  position: relative;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(88, 28, 135, 0.45));
+  border-color: var(--purple);
+  color: #f3e8ff;
+}
+
+.interrogate-cta:hover {
+  box-shadow: 0 0 22px rgba(192, 132, 252, 0.45);
+  transform: translateY(-2px);
+}
+
+/* Interrogation Room Styling */
+.suspect-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.suspect-tab {
+  flex: 1;
+  min-width: 180px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(11, 28, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.suspect-tab.active {
+  border-color: var(--purple);
+  background: rgba(168, 85, 247, 0.18);
+}
+
+.suspect-tab.cracked {
+  border-color: var(--emerald);
+}
+
+.statement-box {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: rgba(10, 22, 34, 0.92);
+  border-left: 3px solid var(--purple);
+  font-size: 14px;
+  line-height: 1.65;
+  color: #e2f1f8;
+  margin-bottom: 14px;
+}
+
+.confession-box {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.14);
+  border-left: 3px solid var(--emerald);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #d1fae5;
+  margin-bottom: 12px;
+}
+
+.present-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.present-btn {
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: rgba(15, 36, 54, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.present-btn:hover {
+  border-color: var(--crimson);
+  background: rgba(244, 63, 94, 0.16);
+}
+
+/* =========================================================
+   FIRST-PERSON ROV SUBMARINE COCKPIT OVERLAY
+   ========================================================= */
+#rov-cockpit {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+  display: none;
+}
+
+#rov-cockpit.active {
+  display: block;
+}
+
+/* Curved abyssal glass visor frame */
+.rov-visor-frame {
+  position: absolute;
+  inset: 12px;
+  border: 2px solid rgba(34, 211, 238, 0.26);
+  border-radius: 36px;
+  box-shadow:
+    inset 0 0 80px rgba(2, 18, 30, 0.72),
+    inset 0 0 18px rgba(34, 211, 238, 0.14);
+}
+
+/* Top-center submarine compass bar */
+.rov-compass {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 18px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  color: var(--cyan);
+}
+
+.rov-compass .rov-heading {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ecfeff;
+  min-width: 72px;
+  text-align: center;
+}
+
+/* Center targeting reticle */
+.rov-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 58px;
+  height: 58px;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid rgba(34, 211, 238, 0.48);
+  border-radius: 50%;
+  transition: all 0.18s ease;
+}
+
+.rov-reticle::before,
+.rov-reticle::after {
+  content: '';
+  position: absolute;
+  background: rgba(34, 211, 238, 0.65);
+}
+
+.rov-reticle::before {
+  width: 12px;
+  height: 1.5px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.rov-reticle::after {
+  width: 1.5px;
+  height: 12px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.rov-reticle.locked {
+  width: 78px;
+  height: 78px;
+  border-color: var(--purple);
+  box-shadow: 0 0 24px rgba(192, 132, 252, 0.5);
+}
+
+/* Target Lock Info Box (appears below reticle when near evidence) */
+#rov-target-box {
+  position: absolute;
+  top: calc(50% + 54px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  min-width: 280px;
+  text-align: center;
+  border-color: rgba(192, 132, 252, 0.6);
+  display: none;
+}
+
+.rov-scan-bar-bg {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  overflow: hidden;
+  margin-top: 7px;
+}
+
+.rov-scan-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--cyan), var(--purple));
+  transition: width 0.08s linear;
+}
+
+/* Bottom ROV cockpit console bar */
+.rov-bottom-bar {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  pointer-events: auto;
+}
+
+.rov-stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 74px;
+}
+
+.rov-stat-label {
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.rov-stat-val {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--cyan);
+}
+
+.cta-sub {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.85;
+  letter-spacing: 0.04em;
+}
+
+.badge-count {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--crimson);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.65);
+}
+
+/* Placement Hint Banner */
+#placement-hint {
+  position: fixed;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  padding: 7px 14px;
+  font-size: 12px;
+  color: var(--amber);
+  display: none;
+}
+
+/* Controls Legend (Top Left below Brand) */
+#controls-hint {
+  position: fixed;
+  top: 76px;
+  left: 14px;
+  z-index: 15;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 6px 10px;
+  line-height: 1.5;
+  max-width: 240px;
+}
+
+/* Modals (Intro Briefing, Case Board, Crisis Event, Verdict) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(2, 10, 18, 0.82);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-box {
+  background: #061724;
+  border: 1px solid rgba(212, 169, 90, 0.45);
+  border-radius: 12px;
+  max-width: 880px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 24px 28px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+  margin-bottom: 16px;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--brass);
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #d4a95a, #a6782e);
+  color: #06131e;
+  border: none;
+  padding: 11px 22px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.primary-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+/* Case Board Grid */
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.clue-card {
+  background: rgba(11, 28, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.clue-card:hover {
+  border-color: var(--cyan);
+}
+
+.clue-card.selected {
+  border-color: var(--crimson);
+  background: rgba(244, 63, 94, 0.14);
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.35);
+}
+
+.clue-card.locked {
+  opacity: 0.45;
+  cursor: default;
+  border-style: dashed;
+}
+
+.clue-code {
+  font-size: 10px;
+  font-family: ui-monospace, Consolas, monospace;
+  color: var(--cyan);
+  letter-spacing: 0.08em;
+}
+
+.clue-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin: 4px 0;
+  color: var(--text);
+}
+
+.clue-body {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.deduction-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.deduction-item {
+  padding: 10px 13px;
+  border-radius: 7px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.deduction-item.unsolved {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px dashed rgba(148, 163, 184, 0.3);
+  color: var(--muted);
+}
+
+.choice-btn {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  margin-top: 8px;
+  border-radius: 7px;
+  background: rgba(15, 36, 54, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.choice-btn:hover {
+  border-color: var(--amber);
+  background: rgba(251, 191, 36, 0.14);
+}

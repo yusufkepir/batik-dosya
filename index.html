@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BATIK DOSYA: NOVA PELAGOS — Derin Deniz Dedektiflik & Koloni Kurma</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div class="vignette"></div>
+
+  <!-- TOP TELEMETRY HUD -->
+  <header id="hud-top">
+    <div class="hud-panel brand-box">
+      <div>
+        <div class="brand-title">BATIK DOSYA <span id="fps-badge" style="font-size:10px; font-weight:600; color:#34d399; margin-left:6px; letter-spacing:0.04em;">60 FPS</span></div>
+        <div id="brand-sub" class="brand-sub">NOVA PELAGOS · DERİNLİK 420m · BÖLÜM I</div>
+      </div>
+    </div>
+
+    <div class="hud-panel resources-bar">
+      <div class="res-item">
+        <span class="res-label">Kredi</span>
+        <span id="res-credits" class="res-val amber">260</span>
+      </div>
+      <div class="res-item">
+        <span class="res-label">Enerji (MW)</span>
+        <span id="res-power" class="res-val cyan">+15</span>
+      </div>
+      <div class="res-item">
+        <span class="res-label">Oksijen</span>
+        <span id="res-o2" class="res-val good">100%</span>
+      </div>
+      <div class="res-item">
+        <span class="res-label">Mürettebat</span>
+        <span id="res-crew" class="res-val">8</span>
+      </div>
+      <div class="res-item">
+        <span class="res-label">Gövde</span>
+        <span id="res-hull" class="res-val good">100%</span>
+      </div>
+      <div class="res-item">
+        <span class="res-label">Deliller</span>
+        <span id="res-evidence" class="res-val cyan">0 / 6</span>
+      </div>
+    </div>
+
+    <div class="hud-panel top-actions">
+      <button id="btn-easy" class="icon-btn easy-on" title="Kolay Mod: Adım adım canlı yönlendirme ve dava ipuçları">🧭 Kolay Mod: AÇIK</button>
+      <button id="btn-save" class="icon-btn" title="Oyunu Tarayıcıya Kaydet">💾 Kaydet</button>
+      <button id="btn-fx" class="icon-btn" title="Sinematik Bloom ve Su Altı Optik Efektlerini Aç/Kapat (Yüksek GPU gerektirir)">✨ FX Kapalı</button>
+      <button id="btn-mute" class="icon-btn" title="Sesi Aç/Kapat">🔊 Ses Açık</button>
+      <button id="btn-reset" class="icon-btn" title="Kayıtlı Oyunu Sil ve Baştan Başla">↺ Sıfırla</button>
+    </div>
+  </header>
+
+  <!-- RIGHT PANEL: ACTIVE OBJECTIVE & FORENSIC LOG -->
+  <aside id="hud-right">
+    <div class="hud-panel objective-card">
+      <div class="card-kicker">AKTİF GÖREV · SİSMİK YALAN</div>
+      <div id="obj-text" class="obj-text">
+        <strong>[BOŞLUK]</strong> tuşuyla Sonar Taraması başlatarak batık Nova Pelagos enkazındaki gömülü delilleri tespit edin.
+      </div>
+      <div class="progress-row">
+        <span id="obj-deductions">Çıkarımlar: 0 / 3</span>
+        <span id="obj-sonar-range">Sonar: 42m</span>
+      </div>
+    </div>
+
+    <div class="hud-panel log-card">
+      <div class="card-kicker">HİDROFON & ARŞİV KAYDI</div>
+      <div id="log-feed"></div>
+    </div>
+  </aside>
+
+  <!-- PLACEMENT HINT -->
+  <div id="placement-hint" class="hud-panel"></div>
+
+  <!-- CONTROLS LEGEND -->
+  <div id="controls-hint" class="hud-panel">
+    <strong>WASD:</strong> Hareket · <strong>Sağ Tık:</strong> Döndür · <strong>Tekerlek:</strong> Yakınlaştır · <strong>ESC:</strong> İptal
+  </div>
+
+  <!-- KOLAY MOD SMART GUIDE PANEL -->
+  <div id="easy-guide-panel" class="hud-panel active">
+    <div class="card-kicker" style="color:#34d399;">🧭 KOLAY MOD REHBERİ</div>
+    <div id="easy-step-title" class="easy-step-title">Sıradaki Adım</div>
+    <div id="easy-step-body" class="easy-step-body">Başlamak için brifing penceresindeki düğmeye tıklayın.</div>
+    <button id="btn-easy-focus" class="easy-focus-btn" style="display:none;">📍 Hedefe Odaklan</button>
+  </div>
+
+  <!-- BOTTOM DOCK (RTS COMMAND MODE) -->
+  <footer id="hud-bottom">
+    <div id="build-dock" class="hud-panel build-dock"></div>
+
+    <button id="btn-rov" class="action-cta rov-cta">
+      <span>🤿 ROV DALIŞ</span>
+      <span class="cta-sub">[V] 1. ŞAHIS KOKPİT</span>
+    </button>
+
+    <button id="btn-sonar" class="action-cta sonar-cta">
+      <span>◎ SONAR TARAMA</span>
+      <span id="sonar-sub" class="cta-sub">[BOŞLUK] HAZIR</span>
+    </button>
+
+    <button id="btn-case" class="action-cta case-cta">
+      <span>⚖ DAVA PANOSU</span>
+      <span class="cta-sub">[TAB] KIRMIZI İP</span>
+      <span id="case-badge" class="badge-count" style="display:none;">0</span>
+    </button>
+
+    <button id="btn-interrogate" class="action-cta interrogate-cta">
+      <span>🎙 SORGU ODASI</span>
+      <span class="cta-sub">[I] TANIK SORGUSU</span>
+    </button>
+  </footer>
+
+  <!-- FIRST-PERSON ROV SUBMARINE COCKPIT HUD -->
+  <div id="rov-cockpit">
+    <div class="rov-visor-frame"></div>
+
+    <div class="hud-panel rov-compass">
+      <span>ROV-01 "NAUTILUS"</span>
+      <span id="rov-heading" class="rov-heading">000° K</span>
+      <span id="rov-spot-status" style="color:#34d399;">PROJEKTÖR [F]: AÇIK</span>
+    </div>
+
+    <div id="rov-reticle" class="rov-reticle"></div>
+
+    <div id="rov-target-box" class="hud-panel">
+      <div id="rov-target-title" style="font-size:13px; font-weight:800; color:#e9d5ff;">DELİL KİLİTLENDİ</div>
+      <div id="rov-target-sub" style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Lazer tarama için [R] tuşuna basılı tutun</div>
+      <div class="rov-scan-bar-bg">
+        <div id="rov-scan-fill" class="rov-scan-bar-fill"></div>
+      </div>
+    </div>
+
+    <div class="hud-panel rov-bottom-bar">
+      <div class="rov-stat">
+        <span class="rov-stat-label">Derinlik</span>
+        <span id="rov-depth" class="rov-stat-val">436m</span>
+      </div>
+      <div class="rov-stat">
+        <span class="rov-stat-label">Hız</span>
+        <span id="rov-speed" class="rov-stat-val">0.0 kn</span>
+      </div>
+      <button id="btn-rov-scan" class="icon-btn" style="border-color:#c084fc; color:#e9d5ff;">
+        ⚡ LAZER TARA [R]
+      </button>
+      <button id="btn-rov-light" class="icon-btn">
+        🔦 Projektör [F]
+      </button>
+      <button id="btn-rov-sonar" class="icon-btn" style="border-color:#22d3ee; color:#ecfeff;">
+        ◎ Sonar [BOŞLUK]
+      </button>
+      <button id="btn-rov-exit" class="icon-btn" style="border-color:#fbbf24; color:#fef3c7;">
+        ↑ Komuta Kamerası [V]
+      </button>
+    </div>
+  </div>
+
+  <!-- INTRO BRIEFING MODAL -->
+  <div id="modal-intro" class="modal-backdrop">
+    <div class="modal-box" style="max-width:650px;">
+      <div class="modal-header">
+        <div>
+          <div class="card-kicker" style="color:#d4a95a;">GİZLİ GÖREV BRİFİNGİ · 1978</div>
+          <div class="modal-title">BATIK DOSYA: NOVA PELAGOS</div>
+        </div>
+      </div>
+      <p style="font-size:14px; line-height:1.65; color:#cde3ee; margin-bottom:14px;">
+        14 Ekim 1962 gecesi saat <strong>02:14</strong>'te, görkemli Art-Deco liman metropolü <strong>Nova Pelagos</strong> resmi kayıtlara göre "7.4 şiddetinde ani bir sismik çöküşle" 420 metre derinliğe gömüldü.
+      </p>
+      <p style="font-size:14px; line-height:1.65; color:#cde3ee; margin-bottom:18px;">
+        Bugün o enkazın üzerine yeni derin deniz kolonisini kuran <strong>Baş Mühendis-Müfettiş</strong> sizsiniz. Enerji, oksijen ve yaşam kubbeleri inşa ederken <strong>Sonar Taraması</strong> ile gömülü delilleri bulun, <strong>Kazı Kuleleri</strong> kurup ROV dronlarıyla yüzeye çıkarın ve <strong>Dava Panosu</strong>'nda kırmızı iplerle gerçeği ortaya çıkarın.
+      </p>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:12px; border-top:1px solid rgba(56,189,248,0.2);">
+        <span style="font-size:12px; color:#84a5b8;">🔊 En iyi deneyim için sesinizi açın (Gerçek zamanlı hidrofon &amp; sonar motoru)</span>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-continue-save" class="icon-btn" style="display:none; border-color:#34d399; color:#d1fae5; padding:11px 16px;">▶ KAYITLI OYUNA DEVAM ET</button>
+          <button id="btn-start-game" class="primary-btn">DALGAYA GEÇ &amp; BAŞLA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE BOARD MODAL (RED-STRING DEDUCTION) -->
+  <div id="modal-case" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="card-kicker">ADLİ ARKEOLOJİ &amp; ÇIKARIM MASASI</div>
+          <div class="modal-title">DAVA PANOSU — BÖLÜM I: SİSMİK YALAN</div>
+        </div>
+        <button id="btn-close-case" class="icon-btn">✕ Kapat</button>
+      </div>
+
+      <p style="font-size:12.5px; color:#84a5b8; margin-bottom:14px;">
+        Yüzeye çıkardığınız <strong>iki ilişkili delile sırayla tıklayarak</strong> kırmızı ip bağlantısı kurun ve gerçeği kanıtlayın. 3 çıkarımın tamamını çözdüğünüzde <strong>Resmi İddianame</strong> açılır.
+      </p>
+
+      <div id="case-feedback" style="min-height:22px; font-size:12.5px; font-weight:700; margin-bottom:10px; color:#fbbf24;"></div>
+
+      <div id="case-clues-grid" class="case-grid"></div>
+
+      <div style="border-top:1px solid rgba(56,189,248,0.2); padding-top:14px;">
+        <div class="card-kicker" style="color:#34d399;">DOĞRULANAN ÇIKARIMLAR</div>
+        <div id="case-deductions-list" class="deduction-list"></div>
+      </div>
+
+      <div id="verdict-bar" style="display:none; margin-top:18px; padding-top:14px; border-top:1px solid rgba(212,169,90,0.4); text-align:right;">
+        <button id="btn-issue-verdict" class="primary-btn">⚖ RESMİ İDDİANAMEYİ YAYINLA (BÖLÜM I FİNALİ)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRISIS EVENT MODAL -->
+  <div id="modal-event" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-header">
+        <div>
+          <div id="ev-tag" class="card-kicker" style="color:#f43f5e;">KRİZ UYARISI</div>
+          <div id="ev-title" class="modal-title">OLAY</div>
+        </div>
+      </div>
+      <p id="ev-body" style="font-size:14px; line-height:1.6; color:#cde3ee; margin-bottom:16px;"></p>
+      <div id="ev-choices"></div>
+    </div>
+  </div>
+
+  <!-- VICTORY / VERDICT MODAL -->
+  <div id="modal-victory" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:660px; border-color:#34d399;">
+      <div class="modal-header">
+        <div>
+          <div class="card-kicker" style="color:#34d399;">BÖLÜM I TAMAMLANDI · GERÇEK ORTAYA ÇIKTI</div>
+          <div class="modal-title">RESMİ İDDİANAME: NOVA PELAGOS SABOTAJI</div>
+        </div>
+      </div>
+      <p style="font-size:14px; line-height:1.7; color:#d8eef7; margin-bottom:14px;">
+        Tüm fiziksel deliller uluslararası deniz hukuku arşivine mühürlendi: <strong>Nova Pelagos bir depremle batmadı.</strong> Vali V. Karahan ve Altyapı Konsorsiyumu, 400 milyon dolarlık sigorta tazminatını almak için 4 numaralı baraj valfini içeriden kestirip şehri kasıtlı olarak sulara gömdü.
+      </p>
+      <p style="font-size:13.5px; line-height:1.65; color:#fbbf24; margin-bottom:18px;">
+        <em>SONRAKİ BÖLÜM İPUCU (BÖLÜM II — DERİN ÇUKUR):</em> SS Borealis gemisi o gece limandan çıktı ama İsviçre'ye hiç ulaşmadı. 780 metre derinlikteki kanyonda tanımlanamayan bir gemi enkazı sinyali algılandı...
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button id="btn-keep-playing" class="icon-btn">Koloniye Dön</button>
+        <button id="btn-start-chapter2" class="primary-btn">⬇ BÖLÜM II'YE İN: DERİN ÇUKUR (780m)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERROGATION ROOM MODAL -->
+  <div id="modal-interrogate" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="card-kicker" style="color:#c084fc;">DENİZALTI SORGU ODASI · İFADE &amp; ÇELİŞKİ ANALİZİ</div>
+          <div class="modal-title">TANIK VE MÜRETTEBAT SORGUSU</div>
+        </div>
+        <button id="btn-close-interrogate" class="icon-btn">✕ Kapat</button>
+      </div>
+
+      <div id="suspect-tabs" class="suspect-tabs"></div>
+      <div id="suspect-body"></div>
+      <div id="interrogate-feedback" style="min-height:22px; font-size:12.5px; font-weight:700; margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- CHAPTER 2 GRAND FINALE MODAL -->
+  <div id="modal-finale" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:680px; border-color:#c084fc;">
+      <div class="modal-header">
+        <div>
+          <div class="card-kicker" style="color:#c084fc;">BÜYÜK FİNAL · TÜM DOSYA KAPANDI</div>
+          <div class="modal-title">BATIK DOSYA: GERÇEK YÜZEYE ÇIKTI</div>
+        </div>
+      </div>
+      <p style="font-size:14px; line-height:1.7; color:#e2f1f8; margin-bottom:14px;">
+        <strong>Nova Pelagos</strong>'un 16 yıllık sırrı ve <strong>SS Borealis</strong>'in hayalet kargosu tamamen çözüldü. Hem Vali Karahan hem de yüzeyden gönderilen Müfettiş M. Koral uluslararası deniz mahkemesinde tutuklandı.
+      </p>
+      <p style="font-size:13.5px; line-height:1.65; color:#34d399; margin-bottom:18px;">
+        Derin deniz koloniniz artık batık metropolün üzerinde yükselen bağımsız bir araştırma şehri. Serbest modda koloniyi büyütmeye ve ROV ile 780 metre derinliği keşfetmeye devam edebilirsiniz!
+      </p>
+      <div style="text-align:right;">
+        <button id="btn-close-finale" class="primary-btn">SERBEST MODDA DEVAM ET</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
