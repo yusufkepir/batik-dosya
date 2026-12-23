@@ -1,5 +1,6 @@
 # BATIK DOSYA: NOVA PELAGOS (Sunken File)
 
+[![CI](https://github.com/yusufkepir/batik-dosya/actions/workflows/ci.yml/badge.svg)](https://github.com/yusufkepir/batik-dosya/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Play%20Live-GitHub%20Pages-0ea5e9.svg)](https://yusufkepir.github.io/batik-dosya/)
 
